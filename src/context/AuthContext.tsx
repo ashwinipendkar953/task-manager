@@ -42,17 +42,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Load user from localStorage on mount
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem(USER_STORAGE_KEY);
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    const checkAuth = async () => {
+      try {
+        const res = await api.get("/auth/me");
+        setUser(res.data.data);
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.data.data));
+      } catch {
+        setUser(null);
+        localStorage.removeItem(USER_STORAGE_KEY);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error("Failed to load user from storage:", error);
-      localStorage.removeItem(USER_STORAGE_KEY);
-    } finally {
-      setLoading(false);
-    }
+    };
+
+    checkAuth();
   }, []);
 
   const login = async (data: LoginPayload) => {
