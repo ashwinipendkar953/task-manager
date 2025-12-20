@@ -8,6 +8,7 @@ import TaskStats from "../components/tasks/TaskStats";
 import TaskTable from "../components/tasks/TaskTable";
 import { useAuth } from "../context/AuthContext";
 import { useTasks } from "../hooks/useTasks";
+import TaskTableSkeleton from "../components/tasks/TaskTableSkeleton";
 
 export type TaskStatus = "To Do" | "In Progress" | "Review" | "Completed";
 export type TaskPriority = "Low" | "Medium" | "High" | "Urgent";
@@ -48,14 +49,11 @@ export default function Dashboard() {
 
   // Helper function to extract assignedTo ID
   const getAssignedToId = (task: Task): string | null => {
-    // Check all possible field variations
     if ((task as any).assignedToId) {
       const id = (task as any).assignedToId;
-      // If it's an object with _id property, extract it
       if (typeof id === "object" && id !== null && id._id) {
         return id._id;
       }
-      // If it's already a string, return it
       if (typeof id === "string") {
         return id;
       }
@@ -149,8 +147,6 @@ export default function Dashboard() {
     return filteredList;
   }, [tasks, filters, user]);
 
-  if (isLoading) return <Loader />;
-
   return (
     <Layout>
       <div className="space-y-4">
@@ -164,10 +160,19 @@ export default function Dashboard() {
         <TaskStats tasks={tasks} userId={user?.id} />
 
         {/* Filters */}
-        <TaskFilters filters={filters} setFilters={setFilters} />
+        <TaskFilters
+          filters={filters}
+          setFilters={setFilters}
+          totalCount={tasks?.length || 0}
+          filteredCount={filteredTasks.length}
+        />
 
         {/* Task Table */}
-        <TaskTable tasks={filteredTasks} />
+        {isLoading ? (
+          <TaskTableSkeleton />
+        ) : (
+          <TaskTable tasks={filteredTasks} />
+        )}
       </div>
     </Layout>
   );

@@ -58,7 +58,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (data: LoginPayload) => {
     const res = await loginUser(data);
     // Backend returns user in response and sets cookie
-    console.log(res);
     if (res.data?.data) {
       const userData = res.data.data;
       setUser(userData);

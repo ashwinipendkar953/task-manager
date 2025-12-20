@@ -1,6 +1,11 @@
-// src/hooks/useUsers.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAllUsers, updateUser, getUserById } from "../api/user.api";
+import {
+  getAllUsers,
+  getUserById,
+  updateMyProfile,
+  changePassword,
+  type ChangePasswordPayload,
+} from "../api/user.api";
 
 export const useUsers = (userId?: string) => {
   const queryClient = useQueryClient();
@@ -18,15 +23,20 @@ export const useUsers = (userId?: string) => {
     enabled: !!userId,
   });
 
-  // Update user mutation
-  const updateUserMutation = useMutation({
-    mutationFn: updateUser,
+  // Update current user's profile
+  const updateProfileMutation = useMutation({
+    mutationFn: updateMyProfile,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
       if (userId) {
         queryClient.invalidateQueries({ queryKey: ["user", userId] });
       }
     },
+  });
+
+  // Change password
+  const changePasswordMutation = useMutation({
+    mutationFn: (payload: ChangePasswordPayload) => changePassword(payload),
   });
 
   return {
@@ -42,8 +52,11 @@ export const useUsers = (userId?: string) => {
     isUserError: userQuery.isError,
 
     // Mutations
-    updateUser: updateUserMutation.mutate,
-    isUpdating: updateUserMutation.isPending,
+    updateProfile: updateProfileMutation.mutate,
+    isUpdatingProfile: updateProfileMutation.isPending,
+
+    changePassword: changePasswordMutation.mutate,
+    isChangingPassword: changePasswordMutation.isPending,
 
     // Refetch helpers
     refetchUsers: usersQuery.refetch,
