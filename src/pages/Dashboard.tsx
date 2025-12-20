@@ -1,17 +1,16 @@
 // src/pages/Dashboard.tsx
 import { useState, useMemo } from "react";
 import Layout from "../components/layout/Layout";
-import { useQuery } from "@tanstack/react-query";
-import { getTasks } from "../api/task.api";
 import Loader from "../components/ui/Loader";
 import TaskForm from "../components/tasks/TaskForm";
 import TaskFilters from "../components/tasks/TaskFilters";
 import TaskStats from "../components/tasks/TaskStats";
 import TaskTable from "../components/tasks/TaskTable";
 import { useAuth } from "../context/AuthContext";
+import { useTasks } from "../hooks/useTasks";
 
-export type TaskStatus = "todo" | "in-progress" | "completed";
-export type TaskPriority = "low" | "medium" | "high";
+export type TaskStatus = "To Do" | "In Progress" | "Review" | "Completed";
+export type TaskPriority = "Low" | "Medium" | "High" | "Urgent";
 
 export type Task = {
   _id: string;
@@ -20,8 +19,9 @@ export type Task = {
   status: TaskStatus;
   priority: TaskPriority;
   dueDate: string;
-  assignedTo?: string;
-  createdBy: string;
+  assignedTo?: string | { _id: string; name?: string; email?: string };
+  assignedToId?: string;
+  creatorId: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -31,54 +31,90 @@ export type FilterState = {
   priority: TaskPriority | "all";
   view: "all" | "assigned" | "created" | "overdue";
   sortBy: "dueDate" | "priority" | "status" | "createdAt";
-  sortOrder: "asc" | "desc";
+  assignedTo: string;
 };
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: ["tasks"],
-    queryFn: getTasks,
-  });
+  const { tasks, isLoading } = useTasks();
 
   const [filters, setFilters] = useState<FilterState>({
     status: "all",
     priority: "all",
     view: "all",
     sortBy: "dueDate",
-    sortOrder: "asc",
+    assignedTo: "all",
   });
+
+  // Helper function to extract assignedTo ID
+  const getAssignedToId = (task: Task): string | null => {
+    // Check all possible field variations
+    if ((task as any).assignedToId) {
+      const id = (task as any).assignedToId;
+      // If it's an object with _id property, extract it
+      if (typeof id === "object" && id !== null && id._id) {
+        return id._id;
+      }
+      // If it's already a string, return it
+      if (typeof id === "string") {
+        return id;
+      }
+    }
+
+    if (task.assignedTo) {
+      if (typeof task.assignedTo === "object" && task.assignedTo._id) {
+        return task.assignedTo._id;
+      }
+      if (typeof task.assignedTo === "string") {
+        return task.assignedTo;
+      }
+    }
+
+    return null;
+  };
 
   // Filter and sort tasks
   const filteredTasks = useMemo(() => {
-    if (!data?.data?.data) return [];
+    if (!tasks || tasks.length === 0) return [];
 
-    let tasks: Task[] = data.data.data;
+    let filteredList: Task[] = [...tasks];
 
     // Apply view filter
     if (filters.view === "assigned") {
-      tasks = tasks.filter((t) => t.assignedTo === user?.id);
+      filteredList = filteredList.filter(
+        (t) => getAssignedToId(t) === user?.id
+      );
     } else if (filters.view === "created") {
-      tasks = tasks.filter((t) => t.createdBy === user?.id);
+      filteredList = filteredList.filter((t) => t.creatorId === user?.id);
     } else if (filters.view === "overdue") {
       const now = new Date();
-      tasks = tasks.filter(
-        (t) => new Date(t.dueDate) < now && t.status !== "completed"
+      filteredList = filteredList.filter(
+        (t) => new Date(t.dueDate) < now && t.status !== "Completed"
       );
     }
 
     // Apply status filter
     if (filters.status !== "all") {
-      tasks = tasks.filter((t) => t.status === filters.status);
+      filteredList = filteredList.filter((t) => t.status === filters.status);
     }
 
     // Apply priority filter
     if (filters.priority !== "all") {
-      tasks = tasks.filter((t) => t.priority === filters.priority);
+      filteredList = filteredList.filter(
+        (t) => t.priority === filters.priority
+      );
+    }
+
+    // Apply assignedTo filter
+    if (filters.assignedTo !== "all") {
+      filteredList = filteredList.filter((t) => {
+        const assignedId = getAssignedToId(t);
+        return assignedId === filters.assignedTo;
+      });
     }
 
     // Apply sorting
-    tasks.sort((a, b) => {
+    filteredList.sort((a, b) => {
       let comparison = 0;
 
       switch (filters.sortBy) {
@@ -87,12 +123,17 @@ export default function Dashboard() {
             new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
           break;
         case "priority": {
-          const priorityOrder = { high: 3, medium: 2, low: 1 };
+          const priorityOrder = { Urgent: 4, High: 3, Medium: 2, Low: 1 };
           comparison = priorityOrder[a.priority] - priorityOrder[b.priority];
           break;
         }
         case "status": {
-          const statusOrder = { todo: 1, "in-progress": 2, completed: 3 };
+          const statusOrder = {
+            "To Do": 1,
+            "In Progress": 2,
+            Review: 3,
+            Completed: 4,
+          };
           comparison = statusOrder[a.status] - statusOrder[b.status];
           break;
         }
@@ -102,36 +143,31 @@ export default function Dashboard() {
           break;
       }
 
-      return filters.sortOrder === "asc" ? comparison : -comparison;
+      return comparison;
     });
 
-    return tasks;
-  }, [data, filters, user]);
+    return filteredList;
+  }, [tasks, filters, user]);
 
   if (isLoading) return <Loader />;
 
   return (
     <Layout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Page Header */}
         <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900">My Tasks</h2>
-            <p className="text-sm text-slate-500 mt-1">
-              Manage and track all your tasks
-            </p>
-          </div>
-          <TaskForm onSuccess={refetch} />
+          <h2 className="text-xl font-semibold text-slate-900">My Tasks</h2>
+          <TaskForm />
         </div>
 
         {/* Stats Cards */}
-        <TaskStats tasks={data?.data?.data || []} userId={user?.id} />
+        <TaskStats tasks={tasks} userId={user?.id} />
 
         {/* Filters */}
         <TaskFilters filters={filters} setFilters={setFilters} />
 
         {/* Task Table */}
-        <TaskTable tasks={filteredTasks} onUpdate={refetch} />
+        <TaskTable tasks={filteredTasks} />
       </div>
     </Layout>
   );

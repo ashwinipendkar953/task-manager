@@ -3,10 +3,12 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
+import { Toaster } from "sonner";
 
 export default function App() {
   return (
     <BrowserRouter>
+      <Toaster position="bottom-right" richColors expand={false} closeButton />
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />

@@ -32,7 +32,7 @@ export default function Header() {
   };
 
   return (
-    <header className="h-16 flex items-center justify-between border-b border-slate-200 bg-white px-5 md:px-6">
+    <header className="h-14 flex items-center justify-between border-b border-slate-200 bg-white px-5 md:px-4">
       <div className="flex items-center gap-3">
         {/* Mobile menu button - hidden on desktop (Sidebar handles it) */}
         <div className="md:hidden">

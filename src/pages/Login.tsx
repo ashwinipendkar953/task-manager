@@ -5,23 +5,34 @@ import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import type { LoginPayload } from "../api/auth.api";
+import { toast } from "sonner"; // ✅ Import toast
+import Button from "../components/ui/Button";
 
 export default function Login() {
   const { register, handleSubmit } = useForm<LoginPayload>();
-  const { login } = useAuth(); // ✅ Use context
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const onSubmit = async (data: LoginPayload) => {
     try {
       setIsLoading(true);
-      setError("");
-      await login(data); // ✅ Use context login
-      navigate("/dashboard"); // ✅ Use navigate instead of window.location
+      await login(data);
+
+      // ✅ Success toast
+      toast.success("Welcome back!", {
+        description: "You've successfully logged in",
+        duration: 2000,
+      });
+
+      navigate("/dashboard");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed");
+      // ✅ Error toast
+      toast.error("Login failed", {
+        description: err.response?.data?.message || "Invalid email or password",
+        duration: 4000,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -74,13 +85,6 @@ export default function Login() {
               </p>
             </div>
 
-            {/* ✅ Error message */}
-            {error && (
-              <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
-                {error}
-              </div>
-            )}
-
             <div className="space-y-4">
               <div>
                 <label
@@ -131,13 +135,14 @@ export default function Login() {
               </div>
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={isLoading}
-              className="w-full inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              isLoading={isLoading}
+              loadingText="Signing in..."
+              fullWidth
             >
-              {isLoading ? "Signing in..." : "Sign in"}
-            </button>
+              Sign in
+            </Button>
 
             <p className="text-center text-xs text-slate-500">
               Don&apos;t have an account?{" "}
