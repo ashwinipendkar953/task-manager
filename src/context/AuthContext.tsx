@@ -41,13 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Load user from localStorage on mount
   useEffect(() => {
-    const checkAuth = async () => {
+    const restoreSession = async () => {
       try {
-        const res = await api.get("/auth/me");
-        setUser(res.data.data);
-        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.data.data));
+        const res = await api.get("/auth/me"); // cookie-based check
+        const userData = res.data.data;
+
+        setUser(userData);
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userData));
       } catch {
         setUser(null);
         localStorage.removeItem(USER_STORAGE_KEY);
@@ -56,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    checkAuth();
+    restoreSession();
   }, []);
 
   const login = async (data: LoginPayload) => {

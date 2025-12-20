@@ -1,5 +1,7 @@
+// src/routes/ProtectedRoute.tsx
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Loader from "../components/ui/Loader";
 
 export default function ProtectedRoute({
   children,
@@ -8,7 +10,9 @@ export default function ProtectedRoute({
 }) {
   const { user, loading } = useAuth();
 
-  if (loading) return null; // or spinner
+  if (loading) {
+    return <Loader />;
+  }
 
   return user ? children : <Navigate to="/" replace />;
 }
