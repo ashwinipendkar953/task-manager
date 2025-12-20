@@ -1,73 +1,98 @@
-# React + TypeScript + Vite
+---
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# 📘 FRONTEND — `README.md`
 
-Currently, two official plugins are available:
+```md
+# Collaborative Task Manager – Frontend
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+A responsive, production-ready frontend for a collaborative task management application built with React, TypeScript, Tailwind CSS, React Query, and Socket.io.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🚀 Tech Stack
 
-## Expanding the ESLint configuration
+- **Framework:** React (Vite)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **State Management:** React Query
+- **Forms:** React Hook Form + Zod
+- **Real-Time:** Socket.io Client
+- **Deployment:** Vercel / Netlify
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🧠 Application Structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+src/
+├── api/ # API calls
+├── components/ # Reusable UI components
+├── hooks/ # Custom hooks (auth, socket)
+├── pages/ # Route pages
+├── lib/ # Axios & React Query setup
+├── types/ # TypeScript types
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+This structure ensures **clean separation**, readability, and scalability.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🔐 Authentication Flow
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Login & Register forms built with React Hook Form
+- JWT handled via **HttpOnly cookies**
+- Axios configured with `withCredentials: true`
+- No tokens stored in localStorage (secure by default)
+
+---
+
+## 📋 Dashboard Features
+
+### Views
+
+- Tasks assigned to current user
+- Tasks created by current user
+- Overdue tasks (based on due date)
+
+### Capabilities
+
+- Create, update, delete tasks
+- Filter by status & priority
+- Sort by due date
+- Real-time updates without refresh
+
+---
+
+## 🔄 Real-Time Updates (Socket.io)
+
+### Implementation
+
+- On login, frontend connects to socket server
+- User joins a room using their userId
+- Listens to:
+  - `task:assigned`
+  - `task:updated`
+
+This enables **instant collaboration** across users.
+
+---
+
+## 🎨 UI & UX
+
+- Fully responsive (mobile-first)
+- Clean layout with:
+  - Sidebar
+  - Header
+  - Task table
+  - Loader & empty states
+- Tailwind CSS utility-first styling
+- Skeleton loaders for data fetching
+
+---
+
+## ⚙️ Environment Variables
+
+Create a `.env` file:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api/v1
+VITE_SOCKET_URL=http://localhost:5000
 ```

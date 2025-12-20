@@ -14,6 +14,7 @@ import {
   type LoginPayload,
   type RegisterPayload,
 } from "../api/auth.api";
+import { api } from "../lib/axios";
 
 type AuthContextValue = {
   user: AuthUser | null;
