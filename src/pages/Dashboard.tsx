@@ -1,7 +1,6 @@
 // src/pages/Dashboard.tsx
 import { useState, useMemo } from "react";
 import Layout from "../components/layout/Layout";
-import Loader from "../components/ui/Loader";
 import TaskForm from "../components/tasks/TaskForm";
 import TaskFilters from "../components/tasks/TaskFilters";
 import TaskStats from "../components/tasks/TaskStats";
